@@ -40,12 +40,11 @@ def handle_weather_error(err: Exception) -> str:
     return f"\nПроизошла ошибка: {err}"
 
 
-def get_weather(city_name: str, api_key: str) -> None:
+def get_weather(city_name: str, api_key: str) -> str:
     """Связующая функция (контроллер) для вывода в консоль."""
     try:
         data = fetch_weather_data(city_name, api_key)
-        report = format_weather_report(data)
-        print(report)
+        return format_weather_report(data)
     except Exception as err:
         error_msg = handle_weather_error(err)
         print(error_msg)

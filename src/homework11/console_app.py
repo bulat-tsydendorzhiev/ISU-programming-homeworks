@@ -27,7 +27,8 @@ def main() -> None:
             print("Название города не может быть пустым.")
             return
 
-        get_weather(user_city, api_key)
+        report = get_weather(user_city, api_key)
+        print(report)
         print("------------------------")
 
 
