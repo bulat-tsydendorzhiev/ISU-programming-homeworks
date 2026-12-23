@@ -1,0 +1,50 @@
+import requests
+
+
+def fetch_weather_data(city_name: str, api_key: str) -> dict:
+    """Выполняет сетевой запрос к API OpenWeatherMap."""
+    url = "https://api.openweathermap.org/data/2.5/weather"
+    params = {"q": city_name, "appid": api_key, "units": "metric", "lang": "ru"}
+
+    response = requests.get(url, params=params)
+    response.raise_for_status()
+    return response.json()
+
+
+def format_weather_report(data: dict) -> str:
+    """Форматирует сырые данные от API в читаемый текстовый отчет."""
+    city = data["name"]
+    country = data["sys"]["country"]
+    weather_desc = data["weather"][0]["description"]
+    temp = data["main"]["temp"]
+    feels_like = data["main"]["feels_like"]
+    humidity = data["main"]["humidity"]
+
+    return (
+        f"\nПогода в {city}, {country}:\n"
+        f"  Состояние: {weather_desc.capitalize()}\n"
+        f"  Температура: {temp}°C (ощущается как {feels_like}°C)\n"
+        f"  Влажность: {humidity}%"
+    )
+
+
+def handle_weather_error(err: Exception) -> str:
+    """Определяет понятный текст ошибки для пользователя."""
+    if isinstance(err, requests.exceptions.HTTPError) and err.response is not None:
+        status_code = err.response.status_code
+        if status_code == 404:
+            return "\nОшибка: Город не найден. Проверьте правильность написания."
+        if status_code == 401:
+            return "\nОшибка: Неверный API-ключ."
+        return f"\nОшибка HTTP: {err}"
+    return f"\nПроизошла ошибка: {err}"
+
+
+def get_weather(city_name: str, api_key: str) -> str:
+    """Связующая функция (контроллер) для вывода в консоль."""
+    try:
+        data = fetch_weather_data(city_name, api_key)
+        return format_weather_report(data)
+    except Exception as err:
+        error_msg = handle_weather_error(err)
+        print(error_msg)
